@@ -1,13 +1,16 @@
 # X Article Blocker (X-AB)
 
 X（Twitter）のタイムライン上に表示される、ポスト本文のない「記事（X Articles）」カード単体の投稿を自動的に非表示にするChrome拡張機能です。
-
 グレーアウトではなくタイムラインのセル単位で非表示にするため、余白やノイズを残さずタイムラインをスッキリ保つことができます。
+
+<img width="1200" height="675" alt="3052ebde-c784-4c7e-afa1-6acfd10ecefa" src="https://github.com/user-attachments/assets/b2c4843a-9d75-485d-bd1b-ad1a5876e945" />
 
 ## 主な機能
 
 * **本文なし「記事」ポストの自動非表示**
   * ポスト本文が空で「記事」カードのみが貼られた投稿を検知し、タイムラインから自動で非表示にします。
+ <img width="1200" height="675" alt="bffce3fc-087f-444f-ab4a-2c81424bbfc8" src="https://github.com/user-attachments/assets/e5764bd2-8031-4058-b6e5-15c1e7791088" />
+
 * **全「記事」ポストの一括非表示オプション**
   * 一言だけ本文を添えた記事ポストもまとめて隠したい場合、設定画面から「本文ありの記事もすべて隠す」をオンに切り替えられます。
 * **除外アカウント（ホワイトリスト）機能**
