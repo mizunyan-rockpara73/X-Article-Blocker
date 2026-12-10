@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 290px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      color: #0f1419;
+      background-color: #ffffff;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eff3f4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #536471;
+      background: #eff3f4;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .setting-label {
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .setting-desc {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: #536471;
+      margin-top: 2px;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #f4212e;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #cfd9de;
+      border-radius: 6px;
+      resize: vertical;
+      font-family: monospace;
+    }
+    .status {
+      font-size: 11px;
+      color: #00ba7c;
+      height: 16px;
+      text-align: right;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>
+    <span>X Article Blocker</span>
+    <span class="badge" id="blockedCounter">非表示: 0件</span>
+  </h1>
+
+  <div class="setting-row">
+    <label class="setting-label" for="enabled">
+      ブロック機能を有効化
+      <span class="setting-desc">本文なし「記事」ポストを自動で隠す</span>
+    </label>
+    <input type="checkbox" id="enabled" checked>
+  </div>
+
+  <div class="setting-row">
+    <label class="setting-label" for="blockAllArticles">
+      本文ありの記事もすべて隠す
+      <span class="setting-desc">ON時は「記事」カード自体を全排除</span>
+    </label>
+    <input type="checkbox" id="blockAllArticles">
+  </div>
+
+  <div>
+    <label class="setting-label" for="whitelist">
+      除外アカウント（ホワイトリスト）
+      <span class="setting-desc">公式など表示したいIDを改行かカンマ区切り</span>
+    </label>
+    <textarea id="whitelist" rows="2" placeholder="例: KINTO_JP, example_id"></textarea>
+  </div>
+
+  <div class="status" id="statusMsg"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "X Article Blocker",
+  "version": "1.0.0",
+  "description": "X（Twitter）のタイムライン上の本文なし「記事」ポストを自動的に非表示にします。",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "X Article Blocker 設定"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
