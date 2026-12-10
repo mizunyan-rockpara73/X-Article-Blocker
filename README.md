@@ -1,8 +1,9 @@
 # X Article Blocker (X-AB)
 
 X（Twitter）のタイムライン上に表示される、ポスト本文のない「記事（X Articles）」カード単体の投稿を自動的に非表示にするFirefoxアドオンです。
-
 グレーアウトではなくタイムラインのセル単位で非表示にするため、余白やノイズを残さずタイムラインをスッキリ保つことができます。
+
+<img width="1200" height="675" alt="3052ebde-c784-4c7e-afa1-6acfd10ecefa" src="https://github.com/user-attachments/assets/6a6cc92e-1025-4163-a285-7d1a868e9b76" />
 
 ## 主な機能
 
