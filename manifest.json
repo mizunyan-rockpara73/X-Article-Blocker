@@ -4,9 +4,17 @@
   "version": "1.0.0",
   "description": "X（Twitter）のタイムライン上の本文なし「記事」ポストを自動的に非表示にします。",
   "permissions": ["storage"],
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "X Article Blocker 設定"
+    "default_title": "X Article Blocker 設定",
+    "default_icon": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {
@@ -17,5 +25,17 @@
       "js": ["content.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "x-article-blocker@dreaming-factory.local",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "120.0"
+    }
+  }
 }
