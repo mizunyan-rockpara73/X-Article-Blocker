@@ -1,70 +1,68 @@
 (() => {
-  let settings = {
-    enabled: true,
-    blockAllArticles: false, // false: 本文なしのみブロック / true: 本文ありも含め記事ポスト全ブロック
-    whitelist: ''            // カンマや改行区切りの除外ID（例: KINTO_JP）
-  };
+  'use strict';
 
-  let blockedCount = 0;
+  const ATTR_PROCESSED = 'data-xab-processed';
+  const ATTR_BLOCKED = 'data-xab-blocked';
 
-  // 非表示用スタイルを注入
-  const style = document.createElement('style');
-  style.textContent = `
-    .xab-hidden {
-      display: none !important;
-    }
-  `;
-  (document.head || document.documentElement).appendChild(style);
-
-  // 除外ユーザー（ホワイトリスト）のパース
-  function getWhitelistSet() {
-    if (!settings.whitelist) return new Set();
-    return new Set(
-      settings.whitelist
-        .split(/[\s,、]+/)
-        .map((s) => s.replace(/^@/, '').trim().toLowerCase())
-        .filter(Boolean)
-    );
+  function injectStyles() {
+    if (document.getElementById('xab-style')) return;
+    const style = document.createElement('style');
+    style.id = 'xab-style';
+    style.textContent = `
+      .xab-blocked-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        margin: 4px 0;
+        font-size: 13px;
+        color: rgb(113, 118, 123);
+        background-color: rgba(113, 118, 123, 0.1);
+        border: 1px solid rgba(113, 118, 123, 0.25);
+        border-radius: 12px;
+        position: relative;
+        z-index: 10;
+      }
+      .xab-reveal-btn {
+        background: none;
+        border: none;
+        color: rgb(29, 155, 240);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 9999px;
+      }
+      .xab-reveal-btn:hover {
+        background-color: rgba(29, 155, 240, 0.15);
+      }
+      article[${ATTR_BLOCKED}="true"] > * {
+        display: none !important;
+      }
+      article[${ATTR_BLOCKED}="true"] > .xab-blocked-banner {
+        display: flex !important;
+      }
+    `;
+    document.head.appendChild(style);
   }
 
-  // 投稿者のスクリーンネーム（@以降のID）を取得
-  function getAuthorScreenName(article) {
-    const userNameContainer = article.querySelector('[data-testid="User-Name"]');
-    if (!userNameContainer) return '';
-    const links = userNameContainer.querySelectorAll('a[href^="/"]');
-    for (const link of links) {
-      const href = link.getAttribute('href') || '';
-      const match = href.match(/^\/([A-Za-z0-9_]+)$/);
-      if (match) {
-        return match[1].toLowerCase();
+  function isXArticle(article) {
+    // 1. 記事URL（a[href] および新UIの [data-href]）を検知
+    const targets = article.querySelectorAll('a[href], [data-href]');
+    for (const el of targets) {
+      const url = el.getAttribute('href') || el.getAttribute('data-href') || '';
+      if (url.includes('/i/article/') || /\/[^/]+\/article\/\d+/.test(url)) {
+        return true;
       }
     }
-    return '';
-  }
 
-  // ツイート内にXの「記事」カードが含まれているか判定
-  function hasArticleCard(article) {
-    // 1. 記事専用URL（/article/）へのリンクがある場合
-    if (article.querySelector('a[href*="/article/"]')) {
-      return true;
-    }
-
-    // 2. 記事カバー画像専用のtestidがある場合
-    if (article.querySelector('[data-testid="article-cover-image"]')) {
-      return true;
-    }
-
-    // 3. カードラッパー内に「記事」または「Article」バッジが表示されている場合
-    const cardWrappers = article.querySelectorAll('[data-testid="card.wrapper"]');
-    for (const card of cardWrappers) {
-      const badges = card.querySelectorAll('span, div');
-      for (const el of badges) {
-        // 子要素を持たない末端テキストノードのみチェック
-        if (el.children.length === 0) {
-          const txt = (el.textContent || '').trim();
-          if (txt === '記事' || txt === 'Article') {
-            return true;
-          }
+    // 2. 記事バッジ（単独スパン「記事」「Article」）の補助検知
+    const spans = article.querySelectorAll('span');
+    for (const span of spans) {
+      const text = (span.textContent || '').trim();
+      if (text === '記事' || text === 'Article') {
+        if (span.closest('a') || span.closest('[data-href]')) {
+          return true;
         }
       }
     }
@@ -72,96 +70,60 @@
     return false;
   }
 
-  // ツイート本文が空（本文なし）かどうか判定
-  function hasNoBodyText(article) {
-    // 引用リポスト内の本文ではなく、メインツイート直下のtweetTextを取得
-    const textEls = Array.from(article.querySelectorAll('[data-testid="tweetText"]')).filter(
-      (el) => !el.closest('[role="link"]')
-    );
-
-    if (textEls.length === 0) return true;
-
-    const combinedText = textEls
-      .map((el) => (el.textContent || '').trim())
-      .join('');
-
-    return combinedText.length === 0;
-  }
-
   function processArticle(article) {
-    const cell = article.closest('[data-testid="cellInnerDiv"]') || article;
+    if (article.getAttribute(ATTR_PROCESSED) === 'true') return;
+    if (!isXArticle(article)) return;
 
-    if (!settings.enabled) {
-      cell.classList.remove('xab-hidden');
-      return;
-    }
+    article.setAttribute(ATTR_PROCESSED, 'true');
+    article.setAttribute(ATTR_BLOCKED, 'true');
 
-    // ホワイトリスト判定
-    const whitelistSet = getWhitelistSet();
-    if (whitelistSet.size > 0) {
-      const author = getAuthorScreenName(article);
-      if (author && whitelistSet.has(author)) {
-        cell.classList.remove('xab-hidden');
-        return;
+    const banner = document.createElement('div');
+    banner.className = 'xab-blocked-banner';
+
+    const label = document.createElement('span');
+    label.textContent = '🚫 X Article（長文記事）を非表示にしました';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'xab-reveal-btn';
+    toggleBtn.textContent = '表示する';
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const isBlocked = article.getAttribute(ATTR_BLOCKED) === 'true';
+      if (isBlocked) {
+        article.setAttribute(ATTR_BLOCKED, 'false');
+        toggleBtn.textContent = '隠す';
+      } else {
+        article.setAttribute(ATTR_BLOCKED, 'true');
+        toggleBtn.textContent = '表示する';
       }
-    }
+    });
 
-    // 「記事」ポストか判定
-    if (!hasArticleCard(article)) {
-      return;
-    }
-
-    // 本文なし判定（または全記事ブロック設定）
-    const shouldBlock = settings.blockAllArticles || hasNoBodyText(article);
-
-    if (shouldBlock) {
-      if (!cell.classList.contains('xab-hidden')) {
-        cell.classList.add('xab-hidden');
-        blockedCount++;
-      }
-    } else {
-      cell.classList.remove('xab-hidden');
-    }
+    banner.appendChild(label);
+    banner.appendChild(toggleBtn);
+    article.appendChild(banner);
   }
 
-  function scanTimeline() {
-    const articles = document.querySelectorAll('article[data-testid="tweet"]');
-    articles.forEach(processArticle);
+  function scan() {
+    document.querySelectorAll('article').forEach(processArticle);
   }
 
-  // ポップアップから現在のブロック数を問い合わせられた時の応答
-  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if (msg && msg.type === 'GET_BLOCKED_COUNT') {
-      sendResponse({ count: blockedCount });
+  injectStyles();
+  scan();
+
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.addedNodes.length > 0) {
+        scan();
+        break;
+      }
     }
   });
 
-  // 初期設定ロードとDOM監視
-  chrome.storage.sync.get(settings, (loaded) => {
-    settings = { ...settings, ...loaded };
-    scanTimeline();
-
-    let timer = null;
-    const observer = new MutationObserver(() => {
-      if (timer) return;
-      timer = setTimeout(() => {
-        timer = null;
-        scanTimeline();
-      }, 100);
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  });
-
-  // 設定変更をリアルタイム反映
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'sync') return;
-    for (const [key, { newValue }] of Object.entries(changes)) {
-      settings[key] = newValue;
-    }
-    scanTimeline();
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
   });
 })();
